@@ -6,6 +6,10 @@ calamares
 calamares-settings-debian
 vlc
 simple-scan
+papirus-icon-theme
+curl
+ca-certificates
+xz-utils
 live-boot
 live-config
 live-config-systemd

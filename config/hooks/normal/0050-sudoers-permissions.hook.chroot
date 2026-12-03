@@ -1,0 +1,8 @@
+#!/bin/sh
+set -e
+
+if [ -f /etc/sudoers.d/pwfeedback ]; then
+	chown root:root /etc/sudoers.d/pwfeedback
+	chmod 0440 /etc/sudoers.d/pwfeedback
+	visudo -c -f /etc/sudoers.d/pwfeedback
+fi
