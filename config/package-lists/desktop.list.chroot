@@ -4,6 +4,8 @@ network-manager
 network-manager-gnome
 calamares
 calamares-settings-debian
+vlc
+simple-scan
 live-boot
 live-config
 live-config-systemd
