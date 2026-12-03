@@ -1,0 +1,17 @@
+binary/
+cache/
+chroot/
+.build/
+logs/
+*.iso
+*.log
+*.packages
+*.files
+*.contents
+*.zsync
+*.sha256
+*.md5
+chroot.packages.*
+binary.modified_timestamps
+.lock
+wget-log*

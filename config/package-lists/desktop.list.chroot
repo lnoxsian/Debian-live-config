@@ -1,0 +1,10 @@
+task-xfce-desktop
+lightdm
+network-manager
+network-manager-gnome
+calamares
+calamares-settings-debian
+live-boot
+live-config
+live-config-systemd
+sudo

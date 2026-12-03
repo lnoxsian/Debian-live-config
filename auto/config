@@ -1,0 +1,16 @@
+#!/bin/sh
+
+set -e
+
+DIST="${DIST:-stable}"
+
+lb config noauto \
+	--architectures amd64 \
+	--distribution "${DIST}" \
+	--archive-areas "main non-free-firmware" \
+	--bootloaders "grub-pc,grub-efi" \
+	--debian-installer live \
+	--debian-installer-gui true \
+	--iso-application "Debian Live XFCE (${DIST})" \
+	--iso-volume "Debian-Live-XFCE-${DIST}" \
+	"${@}"
