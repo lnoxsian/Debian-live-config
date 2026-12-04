@@ -2,5 +2,5 @@
 set -e
 
 # Remove unwanted packages pulled in as Recommends/alternatives by task-xfce-desktop
-apt-get purge -y xterm parole xsane
+apt-get purge -y xterm parole xsane firefox-esr 'libreoffice*'
 apt-get autoremove --purge -y

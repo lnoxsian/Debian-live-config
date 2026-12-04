@@ -9,7 +9,7 @@ mkdir -p "$THEMES_DIR"
 
 for url in \
 	"https://github.com/EliverLara/Nordic/releases/download/v2.2.0/Nordic-darker.tar.xz" \
-	"https://github.com/EliverLara/Nordic/releases/download/v2.2.0/Nordic-Polar-v40.tar.xz" \
+  "https://github.com/EliverLara/Nordic/releases/download/v2.2.0/Nordic-Polar.tar.xz" \
 	"https://github.com/EliverLara/Nordic/releases/download/v2.2.0/Nordic.tar.xz"
 do
 	archive="${TMP_DIR}/$(basename "$url")"

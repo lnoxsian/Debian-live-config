@@ -1,0 +1,92 @@
+#!/bin/sh
+set -e
+
+if ! command -v curl >/dev/null 2>&1; then
+	apt-get update
+	apt-get install -y --no-install-recommends ca-certificates curl
+fi
+
+THEME_NAME="Elegant-forest-sharp-right-dark"
+THEME_DIR="/boot/grub/themes/${THEME_NAME}"
+BG_SRC="/usr/share/backgrounds/nordic-wallpaper/debian.png"
+
+TMP_DIR="$(mktemp -d)"
+trap 'rm -rf "$TMP_DIR"' EXIT
+
+curl -fsSL "https://github.com/vinceliuice/Elegant-grub2-themes/archive/refs/heads/main.tar.gz" \
+	| tar -xz -C "$TMP_DIR"
+
+SRC_DIR="${TMP_DIR}/Elegant-grub2-themes-main"
+
+rm -rf "$THEME_DIR"
+mkdir -p "$THEME_DIR"
+
+cp -a --no-preserve=ownership "${SRC_DIR}/common/terminus"*.pf2 "$THEME_DIR/"
+cp -a --no-preserve=ownership "${SRC_DIR}/common/unifont-16.pf2" "$THEME_DIR/"
+cp -a --no-preserve=ownership "${SRC_DIR}/assets/assets-icons-dark/icons-dark-1080p" "${THEME_DIR}/icons"
+cp -a --no-preserve=ownership "${SRC_DIR}/config/theme-sharp-right-dark-1080p.txt" "${THEME_DIR}/theme.txt"
+cp -a --no-preserve=ownership "${SRC_DIR}/assets/assets-other/other-1080p/select_e-forest-dark.png" "${THEME_DIR}/select_e.png"
+cp -a --no-preserve=ownership "${SRC_DIR}/assets/assets-other/other-1080p/select_c-forest-dark.png" "${THEME_DIR}/select_c.png"
+cp -a --no-preserve=ownership "${SRC_DIR}/assets/assets-other/other-1080p/select_w-forest-dark.png" "${THEME_DIR}/select_w.png"
+cp -a --no-preserve=ownership "${SRC_DIR}/assets/assets-other/other-1080p/sharp-right-alt.png" "${THEME_DIR}/info.png"
+
+if [ -f "${SRC_DIR}/assets/assets-other/other-1080p/Debian.png" ]; then
+	cp -a --no-preserve=ownership "${SRC_DIR}/assets/assets-other/other-1080p/Debian.png" "${THEME_DIR}/logo.png"
+elif [ -f "${SRC_DIR}/assets/assets-other/other-1080p/debian.png" ]; then
+	cp -a --no-preserve=ownership "${SRC_DIR}/assets/assets-other/other-1080p/debian.png" "${THEME_DIR}/logo.png"
+else
+	cp -a --no-preserve=ownership "${SRC_DIR}/assets/assets-other/other-1080p/Default.png" "${THEME_DIR}/logo.png"
+fi
+
+if [ -f "$BG_SRC" ]; then
+	cp -a --no-preserve=ownership "$BG_SRC" "${THEME_DIR}/background.png"
+else
+	cp -a --no-preserve=ownership "${SRC_DIR}/backgrounds/backgrounds-forest/background-forest-sharp-right-dark.jpg" "${THEME_DIR}/background.jpg"
+fi
+
+# Tweak theme.txt to use Nordic palette and background.png
+if [ -f "${THEME_DIR}/background.png" ]; then
+	sed -i 's|desktop-image: "background\.jpg"|desktop-image: "background.png"|' "${THEME_DIR}/theme.txt"
+fi
+sed -i 's|desktop-color: "#242424"|desktop-color: "#2e3440"|' "${THEME_DIR}/theme.txt"
+sed -i 's|item_color = "#efefef"|item_color = "#d8dee9"|' "${THEME_DIR}/theme.txt"
+sed -i 's|selected_item_color = "#ffffff"|selected_item_color = "#88c0d0"|' "${THEME_DIR}/theme.txt"
+sed -i 's|color = "#ffffff"|color = "#eceff4"|' "${THEME_DIR}/theme.txt"
+
+chmod -R a+rX "$THEME_DIR"
+
+# Configure post-install GRUB via /etc/default/grub.d/ (works even when GRUB is installed later by Calamares/d-i)
+if [ -f "${THEME_DIR}/background.png" ]; then
+	BG_PATH="${THEME_DIR}/background.png"
+else
+	BG_PATH="${THEME_DIR}/background.jpg"
+fi
+
+install -d -m 0755 /etc/default/grub.d
+cat <<EOF > /etc/default/grub.d/99-elegant-theme.cfg
+GRUB_THEME="${THEME_DIR}/theme.txt"
+GRUB_BACKGROUND="${BG_PATH}"
+GRUB_GFXMODE="1920x1080,auto"
+EOF
+
+if [ -f /etc/default/grub ]; then
+	if grep -q '^#*GRUB_THEME=' /etc/default/grub; then
+		sed -i "s|^#*GRUB_THEME=.*|GRUB_THEME=\"${THEME_DIR}/theme.txt\"|" /etc/default/grub
+	else
+		echo "GRUB_THEME=\"${THEME_DIR}/theme.txt\"" >> /etc/default/grub
+	fi
+
+	if grep -q '^#*GRUB_BACKGROUND=' /etc/default/grub; then
+		sed -i "s|^#*GRUB_BACKGROUND=.*|GRUB_BACKGROUND=\"${BG_PATH}\"|" /etc/default/grub
+	else
+		echo "GRUB_BACKGROUND=\"${BG_PATH}\"" >> /etc/default/grub
+	fi
+
+	if grep -q '^#*GRUB_GFXMODE=' /etc/default/grub; then
+		sed -i 's|^#*GRUB_GFXMODE=.*|GRUB_GFXMODE=1920x1080,auto|' /etc/default/grub
+	else
+		echo 'GRUB_GFXMODE=1920x1080,auto' >> /etc/default/grub
+	fi
+
+	sed -i 's|^GRUB_TERMINAL=console|#GRUB_TERMINAL=console|; s|^GRUB_TERMINAL="console"|#GRUB_TERMINAL="console"|' /etc/default/grub
+fi

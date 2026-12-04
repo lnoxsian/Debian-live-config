@@ -1,0 +1,35 @@
+#!/bin/sh
+set -e
+
+# Note: live-build runs *.hook.binary with cwd inside binary/
+THEME_SRC="../chroot/boot/grub/themes/Elegant-forest-sharp-right-dark"
+LIVE_THEME_DIR="boot/grub/live-theme"
+
+if [ ! -d "$THEME_SRC" ]; then
+	echo "Warning: ${THEME_SRC} not found; skipping live GRUB theme setup." >&2
+	exit 0
+fi
+
+rm -rf "$LIVE_THEME_DIR"
+mkdir -p "$LIVE_THEME_DIR"
+cp -a "${THEME_SRC}/." "$LIVE_THEME_DIR/"
+
+if [ -f "${LIVE_THEME_DIR}/background.png" ]; then
+	cp -f "${LIVE_THEME_DIR}/background.png" "boot/grub/splash.png"
+fi
+
+if [ -f "boot/grub/config.cfg" ]; then
+	sed -i 's/set gfxmode=800x600/set gfxmode=1920x1080,auto/' "boot/grub/config.cfg"
+fi
+
+cat <<'EOF' > boot/grub/theme.cfg
+set color_normal=light-gray/black
+set color_highlight=white/dark-gray
+
+if [ -e /boot/grub/live-theme/theme.txt ]; then
+    set theme=/boot/grub/live-theme/theme.txt
+else
+    set menu_color_normal=cyan/blue
+    set menu_color_highlight=white/blue
+fi
+EOF
