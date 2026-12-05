@@ -2,7 +2,7 @@
 set -e
 
 # Note: live-build runs *.hook.binary with cwd inside binary/
-THEME_SRC="../chroot/boot/grub/themes/Elegant-forest-sharp-right-dark"
+THEME_SRC="../chroot/boot/grub/themes/minimal"
 LIVE_THEME_DIR="boot/grub/live-theme"
 
 if [ ! -d "$THEME_SRC" ]; then
@@ -13,13 +13,10 @@ fi
 rm -rf "$LIVE_THEME_DIR"
 mkdir -p "$LIVE_THEME_DIR"
 cp -a "${THEME_SRC}/." "$LIVE_THEME_DIR/"
-
-if [ -f "${LIVE_THEME_DIR}/background.png" ]; then
-	cp -f "${LIVE_THEME_DIR}/background.png" "boot/grub/splash.png"
-fi
+rm -f "boot/grub/splash.png" "${LIVE_THEME_DIR}/background.png"
 
 if [ -f "boot/grub/config.cfg" ]; then
-	sed -i 's/set gfxmode=800x600/set gfxmode=1920x1080,auto/' "boot/grub/config.cfg"
+	sed -i 's/set gfxmode=800x600/set gfxmode=auto/' "boot/grub/config.cfg"
 fi
 
 cat <<'EOF' > boot/grub/theme.cfg

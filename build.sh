@@ -139,6 +139,7 @@ do_clean() {
 
 	echo "=== Clean started at: ${START_HUMAN} ===" | tee "$log_file"
 	if run_in_env sudo lb clean "${clean_args[@]}" 2>&1 | tee -a "$log_file"; then
+		rm -f "${SCRIPT_DIR}"/wget-log*
 		echo "=== Clean finished successfully at: $(date '+%Y-%m-%d %H:%M:%S %Z') ===" | tee -a "$log_file"
 	else
 		echo "=== Clean failed at: $(date '+%Y-%m-%d %H:%M:%S %Z') ===" | tee -a "$log_file" >&2
