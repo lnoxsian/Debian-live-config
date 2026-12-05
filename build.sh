@@ -13,6 +13,8 @@ DIST_EXPLICIT=false
 CLEAN_PURGE=false
 ACTION_SET=false
 OUTPUT_ISO=""
+USE_DOCKER=false
+FORWARD_ARGS=()
 
 usage() {
 	cat <<EOF
@@ -34,6 +36,7 @@ Versions (for build / rebuild):
 Options:
   -d, --dist VER    Specify Debian version or codename
   -o, --output FILE Output .iso file path (default: live-image-amd64.hybrid.iso)
+  --docker          Run the command inside the Docker Compose builder container
   --purge, --all    With 'clean' or 'rebuild', also remove cached packages
   -h, --help        Show this help message
 
@@ -42,6 +45,7 @@ Examples:
   ./build.sh build oldstable
   ./build.sh build bookworm
   ./build.sh build trixie -o debian-trixie-xfce.iso
+  ./build.sh build trixie --docker
   ./build.sh build sid
   ./build.sh --dist unstable rebuild
   ./build.sh clean
@@ -85,10 +89,12 @@ while [[ $# -gt 0 ]]; do
 		build|clean|rebuild)
 			ACTION="$1"
 			ACTION_SET=true
+			FORWARD_ARGS+=("$1")
 			shift
 			;;
 		oldstable|old-stable|stable|testing|unstable|sid|bullseye|bookworm|trixie|forky|duke)
 			DIST="$(normalize_dist "$1")"
+			FORWARD_ARGS+=("$1")
 			shift
 			;;
 		-d|--dist|--version)
@@ -98,6 +104,7 @@ while [[ $# -gt 0 ]]; do
 			fi
 			DIST="$(normalize_dist "$2")"
 			DIST_EXPLICIT=true
+			FORWARD_ARGS+=("$1" "$2")
 			shift 2
 			;;
 		-o|--output)
@@ -106,10 +113,16 @@ while [[ $# -gt 0 ]]; do
 				exit 1
 			fi
 			OUTPUT_ISO="$2"
+			FORWARD_ARGS+=("$1" "$2")
 			shift 2
+			;;
+		--docker)
+			USE_DOCKER=true
+			shift
 			;;
 		--purge|--all)
 			CLEAN_PURGE=true
+			FORWARD_ARGS+=("$1")
 			shift
 			;;
 		-h|--help)
@@ -125,6 +138,14 @@ while [[ $# -gt 0 ]]; do
 done
 
 validate_dist "$DIST"
+
+if [[ "$USE_DOCKER" == true ]]; then
+	if ! command -v docker >/dev/null 2>&1; then
+		echo "Error: 'docker' was not found in PATH." >&2
+		exit 1
+	fi
+	exec docker compose run --rm builder ./build.sh "${FORWARD_ARGS[@]}"
+fi
 mkdir -p "$LOG_DIR"
 
 START_HUMAN="$(date '+%Y-%m-%d %H:%M:%S %Z')"

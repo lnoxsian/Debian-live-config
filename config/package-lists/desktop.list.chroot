@@ -34,3 +34,16 @@ python3-dev
 python-is-python3
 flatpak
 extrepo
+remmina
+7zip
+unzip
+gvfs-backends
+zram-tools
+blueman
+gufw
+git
+build-essential
+btop
+openssh-client
+rsync
+fastfetch
