@@ -23,7 +23,7 @@ cp -a --no-preserve=ownership "${SRC_DIR}/." "$THEME_DIR/"
 rm -rf "${THEME_DIR}/background.png" "${THEME_DIR}/icons"
 sed -i '
 	/^desktop-image:/d
-	s|^desktop-color:.*|desktop-color: "#2e3440"|
+	s|^desktop-color:.*|desktop-color: "#000000"|
 	s|^\([[:space:]]*\)left = 30%|\1left = 25%|
 	s|^\([[:space:]]*\)width = 45%|\1width = 50%|
 	s|^\([[:space:]]*\)icon_width = .*|\1icon_width = 0|
