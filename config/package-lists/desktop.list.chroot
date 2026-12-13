@@ -8,6 +8,7 @@ calamares-settings-debian
 vlc
 geany
 papirus-icon-theme
+arc-theme
 live-boot
 live-config
 live-config-systemd
@@ -46,4 +47,4 @@ build-essential
 btop
 openssh-client
 rsync
-fastfetch
+synaptic
