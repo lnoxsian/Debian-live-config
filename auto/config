@@ -3,11 +3,25 @@
 set -e
 
 DIST="${DIST:-stable}"
+MIRROR="${MIRROR:-http://deb.debian.org/debian/}"
+SECURITY_MIRROR="${SECURITY_MIRROR:-http://security.debian.org/}"
 
 lb config noauto \
 	--architectures amd64 \
 	--distribution "${DIST}" \
 	--archive-areas "main non-free-firmware" \
+	--mirror-bootstrap "${MIRROR}" \
+	--mirror-chroot "${MIRROR}" \
+	--mirror-chroot-security "${SECURITY_MIRROR}" \
+	--mirror-binary "${MIRROR}" \
+	--mirror-binary-security "${SECURITY_MIRROR}" \
+	--mirror-debian-installer "${MIRROR}" \
+	--parent-mirror-bootstrap "${MIRROR}" \
+	--parent-mirror-chroot "${MIRROR}" \
+	--parent-mirror-chroot-security "${SECURITY_MIRROR}" \
+	--parent-mirror-binary "${MIRROR}" \
+	--parent-mirror-binary-security "${SECURITY_MIRROR}" \
+	--parent-mirror-debian-installer "${MIRROR}" \
 	--bootloaders "grub-pc,grub-efi" \
 	--debian-installer live \
 	--debian-installer-gui true \

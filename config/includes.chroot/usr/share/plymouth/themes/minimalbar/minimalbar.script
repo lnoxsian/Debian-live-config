@@ -1,0 +1,41 @@
+Window.SetBackgroundTopColor(0, 0, 0);
+Window.SetBackgroundBottomColor(0, 0, 0);
+
+bar_width = 600;
+bar_height = 8;
+
+screen_width = Window.GetWidth();
+screen_height = Window.GetHeight();
+
+bar_x = (screen_width - bar_width) / 2;
+bar_y = (screen_height - bar_height) / 2;
+
+# Background track
+track_image = Image("bar-background.png");
+track_sprite = Sprite(track_image);
+track_sprite.SetPosition(bar_x, bar_y, 0);
+
+# Progress fill
+fill_image = Image("bar-fill.png");
+fill_sprite = Sprite();
+
+fun progress_callback(time, progress)
+{
+    progress = Math.Clamp(progress, 0, 1);
+
+    width = Math.Int(bar_width * progress);
+
+    if (width < 1)
+    {
+        fill_sprite.SetOpacity(0);
+    }
+    else
+    {
+        scaled = fill_image.Scale(width, bar_height);
+        fill_sprite.SetImage(scaled);
+        fill_sprite.SetPosition(bar_x, bar_y, 1);
+        fill_sprite.SetOpacity(1);
+    }
+}
+
+Plymouth.SetBootProgressFunction(progress_callback);

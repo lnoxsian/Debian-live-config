@@ -3,6 +3,7 @@ cache/
 chroot/
 .build/
 logs/
+__pycache__/
 *.iso
 *.log
 *.packages

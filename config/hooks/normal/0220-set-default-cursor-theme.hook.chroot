@@ -1,0 +1,9 @@
+#!/bin/sh
+set -e
+
+CURSOR_THEME="/usr/share/icons/Bibata-Modern-Classic/cursor.theme"
+
+if [ -f "$CURSOR_THEME" ]; then
+	update-alternatives --install /usr/share/icons/default/index.theme x-cursor-theme "$CURSOR_THEME" 100
+	update-alternatives --set x-cursor-theme "$CURSOR_THEME"
+fi

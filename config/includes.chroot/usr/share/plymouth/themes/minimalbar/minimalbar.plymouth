@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Minimal Bar
+Description=Minimal black boot screen with a progress bar
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/minimalbar/images
+ScriptFile=/usr/share/plymouth/themes/minimalbar/minimalbar.script

@@ -1,0 +1,16 @@
+#!/bin/sh
+set -e
+
+if ! command -v wget >/dev/null 2>&1; then
+	apt-get update
+	apt-get install -y --no-install-recommends ca-certificates wget
+fi
+
+TMP_DIR="$(mktemp -d)"
+trap 'rm -rf "$TMP_DIR"' EXIT
+
+wget -qO "${TMP_DIR}/cuda-keyring_1.1-1_all.deb" \
+	"https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64/cuda-keyring_1.1-1_all.deb"
+
+dpkg -i "${TMP_DIR}/cuda-keyring_1.1-1_all.deb"
+apt-get update

@@ -1,4 +1,15 @@
-task-xfce-desktop
+xorg
+xfce4
+xfce4-goodies
+xfce4-terminal
+xfce4-pulseaudio-plugin
+pipewire-audio
+quodlibet
+atril
+light-locker
+xdg-utils
+dbus-user-session
+alsa-utils
 lightdm
 lightdm-gtk-greeter-settings
 network-manager
@@ -8,6 +19,7 @@ calamares-settings-debian
 vlc
 geany
 papirus-icon-theme
+bibata-cursor-theme
 arc-theme
 live-boot
 live-config
@@ -15,6 +27,8 @@ live-config-systemd
 sudo
 git
 build-essential
+dkms
+linux-headers-amd64
 cmake
 ninja-build
 pkg-config
@@ -27,7 +41,6 @@ fd-find
 fzf
 tree
 tmux
-htop
 python3
 python3-pip
 python3-venv
@@ -37,6 +50,7 @@ flatpak
 extrepo
 remmina
 7zip
+zip
 unzip
 gvfs-backends
 zram-tools
@@ -48,3 +62,4 @@ btop
 openssh-client
 rsync
 synaptic
+gdebi

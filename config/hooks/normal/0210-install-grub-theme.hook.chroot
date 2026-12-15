@@ -20,9 +20,13 @@ SRC_DIR="${TMP_DIR}/minimal-grub-theme-master/minimal"
 rm -rf "$THEME_DIR"
 mkdir -p "$THEME_DIR"
 cp -a --no-preserve=ownership "${SRC_DIR}/." "$THEME_DIR/"
-rm -rf "${THEME_DIR}/background.png" "${THEME_DIR}/icons"
+rm -rf "${THEME_DIR}/background.png" "${THEME_DIR}/icons" "${THEME_DIR}"/*.pf2
 sed -i '
 	/^desktop-image:/d
+	/^[[:space:]]*terminal-font:/d
+	/^[[:space:]]*title-font:/d
+	/^[[:space:]]*message-font:/d
+	/^[[:space:]]*\(item_\|selected_item_\)\?font[[:space:]]*=/d
 	s|^desktop-color:.*|desktop-color: "#000000"|
 	s|^\([[:space:]]*\)left = 30%|\1left = 25%|
 	s|^\([[:space:]]*\)width = 45%|\1width = 50%|
@@ -38,6 +42,7 @@ install -d -m 0755 /etc/default/grub.d
 cat <<EOF > /etc/default/grub.d/99-minimal-theme.cfg
 GRUB_THEME="${THEME_DIR}/theme.txt"
 GRUB_GFXMODE="auto"
+GRUB_BACKGROUND=""
 EOF
 
 if [ -f /etc/default/grub ]; then

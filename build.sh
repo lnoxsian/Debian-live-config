@@ -13,7 +13,10 @@ DIST_EXPLICIT=false
 CLEAN_PURGE=false
 ACTION_SET=false
 OUTPUT_ISO=""
+MIRROR="http://deb.debian.org/debian/"
+SECURITY_MIRROR="http://security.debian.org/"
 USE_DOCKER=false
+BOOTSTRAP=false
 FORWARD_ARGS=()
 
 usage() {
@@ -35,15 +38,21 @@ Versions (for build / rebuild):
 
 Options:
   -d, --dist VER    Specify Debian version or codename
+  -m, --mirror URL  Use a custom Debian archive mirror (default: http://deb.debian.org/debian/)
+  --security-mirror URL
+                    Use a custom Debian security mirror (default: http://security.debian.org/)
   -o, --output FILE Output .iso file path (default: live-image-amd64.hybrid.iso)
   --docker          Run the command inside the Docker Compose builder container
+  --bootstrap       Install required build dependencies via apt-get
   --purge, --all    With 'clean' or 'rebuild', also remove cached packages
   -h, --help        Show this help message
 
 Examples:
+  ./build.sh --bootstrap
   ./build.sh build stable
   ./build.sh build oldstable
   ./build.sh build bookworm
+  ./build.sh build trixie -m https://ftp.us.debian.org/debian/
   ./build.sh build trixie -o debian-trixie-xfce.iso
   ./build.sh build trixie --docker
   ./build.sh build sid
@@ -71,6 +80,20 @@ validate_dist() {
 			exit 1
 			;;
 	esac
+}
+
+validate_mirror() {
+	local label="$1"
+	local url="$2"
+	if [[ ! "$url" =~ ^https?:// && ! "$url" =~ ^ftp:// ]]; then
+		echo "Error: Invalid ${label} '${url}'. Expected an http://, https://, or ftp:// URL." >&2
+		exit 1
+	fi
+}
+
+normalize_mirror() {
+	local url="${1%/}"
+	echo "${url}/"
 }
 
 run_in_env() {
@@ -107,6 +130,34 @@ while [[ $# -gt 0 ]]; do
 			FORWARD_ARGS+=("$1" "$2")
 			shift 2
 			;;
+		-m|--mirror)
+			if [[ $# -lt 2 ]]; then
+				echo "Error: '$1' requires a mirror URL." >&2
+				exit 1
+			fi
+			MIRROR="$(normalize_mirror "$2")"
+			FORWARD_ARGS+=("$1" "$2")
+			shift 2
+			;;
+		--mirror=*)
+			MIRROR="$(normalize_mirror "${1#*=}")"
+			FORWARD_ARGS+=("$1")
+			shift
+			;;
+		--security-mirror)
+			if [[ $# -lt 2 ]]; then
+				echo "Error: '$1' requires a security mirror URL." >&2
+				exit 1
+			fi
+			SECURITY_MIRROR="$(normalize_mirror "$2")"
+			FORWARD_ARGS+=("$1" "$2")
+			shift 2
+			;;
+		--security-mirror=*)
+			SECURITY_MIRROR="$(normalize_mirror "${1#*=}")"
+			FORWARD_ARGS+=("$1")
+			shift
+			;;
 		-o|--output)
 			if [[ $# -lt 2 ]]; then
 				echo "Error: '$1' requires an output file path." >&2
@@ -118,6 +169,11 @@ while [[ $# -gt 0 ]]; do
 			;;
 		--docker)
 			USE_DOCKER=true
+			shift
+			;;
+		--bootstrap)
+			BOOTSTRAP=true
+			FORWARD_ARGS+=("$1")
 			shift
 			;;
 		--purge|--all)
@@ -138,6 +194,8 @@ while [[ $# -gt 0 ]]; do
 done
 
 validate_dist "$DIST"
+validate_mirror "mirror URL" "$MIRROR"
+validate_mirror "security mirror URL" "$SECURITY_MIRROR"
 
 if [[ "$USE_DOCKER" == true ]]; then
 	if ! command -v docker >/dev/null 2>&1; then
@@ -150,6 +208,54 @@ mkdir -p "$LOG_DIR"
 
 START_HUMAN="$(date '+%Y-%m-%d %H:%M:%S %Z')"
 START_STAMP="$(date '+%Y-%m-%d_%H-%M-%S')"
+
+BOOTSTRAP_PACKAGES=(
+	bash
+	ca-certificates
+	curl
+	debootstrap
+	dosfstools
+	git
+	gnupg
+	grub-efi-amd64-bin
+	grub-pc-bin
+	isolinux
+	live-build
+	mtools
+	procps
+	squashfs-tools
+	sudo
+	syslinux-common
+	xorriso
+	xz-utils
+)
+
+do_bootstrap() {
+	local log_file="${LOG_DIR}/bootstrap_${START_STAMP}.log"
+	local apt_prefix=()
+
+	if ! command -v apt-get >/dev/null 2>&1; then
+		echo "Error: 'apt-get' was not found in PATH. '--bootstrap' requires a Debian/Ubuntu host (or use '--docker')." >&2
+		exit 1
+	fi
+
+	if [[ "${EUID}" -ne 0 ]]; then
+		if ! command -v sudo >/dev/null 2>&1; then
+			echo "Error: Must run as root or have 'sudo' installed to bootstrap dependencies." >&2
+			exit 1
+		fi
+		apt_prefix=(sudo)
+	fi
+
+	echo "=== Bootstrap started at: ${START_HUMAN} ===" | tee "$log_file"
+	if "${apt_prefix[@]}" apt-get update 2>&1 | tee -a "$log_file" \
+		&& "${apt_prefix[@]}" env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${BOOTSTRAP_PACKAGES[@]}" 2>&1 | tee -a "$log_file"; then
+		echo "=== Bootstrap finished successfully at: $(date '+%Y-%m-%d %H:%M:%S %Z') ===" | tee -a "$log_file"
+	else
+		echo "=== Bootstrap failed at: $(date '+%Y-%m-%d %H:%M:%S %Z') ===" | tee -a "$log_file" >&2
+		exit 1
+	fi
+}
 
 do_clean() {
 	local log_file="${LOG_DIR}/clean_${START_STAMP}.log"
@@ -174,9 +280,11 @@ do_build() {
 	{
 		echo "=== Build started at: ${START_HUMAN} ==="
 		echo "=== Target Debian version: ${DIST} ==="
+		echo "=== Debian mirror: ${MIRROR} ==="
+		echo "=== Debian security mirror: ${SECURITY_MIRROR} ==="
 	} | tee "$log_file"
 
-	if ! run_in_env env DIST="$DIST" lb config 2>&1 | tee -a "$log_file"; then
+	if ! run_in_env env DIST="$DIST" MIRROR="$MIRROR" SECURITY_MIRROR="$SECURITY_MIRROR" lb config 2>&1 | tee -a "$log_file"; then
 		echo "=== Config failed at: $(date '+%Y-%m-%d %H:%M:%S %Z') ===" | tee -a "$log_file" >&2
 		exit 1
 	fi
@@ -197,6 +305,13 @@ do_build() {
 		exit 1
 	fi
 }
+
+if [[ "$BOOTSTRAP" == true ]]; then
+	do_bootstrap
+	if [[ "$ACTION_SET" == false ]]; then
+		exit 0
+	fi
+fi
 
 case "$ACTION" in
 	clean)

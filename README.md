@@ -17,6 +17,9 @@ Use [`build.sh`](build.sh) to configure, build, or clean the ISO (logs are writt
 # Build another release or codename (oldstable, testing, unstable, sid, bookworm, trixie, ...)
 ./build.sh build trixie
 
+# Specify a custom Debian mirror (and optionally a security mirror)
+./build.sh build stable --mirror https://ftp.us.debian.org/debian/
+
 # Specify a custom output ISO path
 ./build.sh build stable -o debian-live-xfce.iso
 
@@ -32,5 +35,5 @@ Use [`build.sh`](build.sh) to configure, build, or clean the ISO (logs are writt
 
 - [`auto/`](auto/) — `live-build` `config`, `build`, and `clean` wrapper scripts (`grub-pc,grub-efi`, `--debian-installer live`).
 - [`config/package-lists/desktop.list.chroot`](config/package-lists/desktop.list.chroot) — XFCE desktop, LightDM, Calamares, `papirus-icon-theme`, `vlc`, `geany`, `tmux`, and basic Python dev tools.
-- [`config/hooks/normal/`](config/hooks/normal/) — Chroot hooks to enforce `sudo` `pwfeedback` permissions, purge `xterm`/`parole`/`xsane`, and configure VS Code and GitHub CLI APT repositories.
+- [`config/hooks/normal/`](config/hooks/normal/) — Chroot hooks to enforce `sudo` `pwfeedback` permissions and configure third-party APT repositories (VS Code, GitHub CLI, OnlyOffice, LibreWolf, NVIDIA), Flatpak/Flathub, and themes.
 - [`config/includes.chroot/`](config/includes.chroot/) — Custom XFCE (`etc/skel` & `etc/xdg`), LightDM, `sudoers.d/pwfeedback`, and `/usr/share/backgrounds/nordic-wallpaper/` assets.

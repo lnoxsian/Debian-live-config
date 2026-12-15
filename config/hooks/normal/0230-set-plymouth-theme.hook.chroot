@@ -1,0 +1,9 @@
+#!/bin/sh
+set -e
+
+PLYMOUTH_THEME="minimalbar"
+
+if [ -f "/usr/share/plymouth/themes/${PLYMOUTH_THEME}/${PLYMOUTH_THEME}.plymouth" ] \
+	&& command -v plymouth-set-default-theme >/dev/null 2>&1; then
+	plymouth-set-default-theme -R "$PLYMOUTH_THEME"
+fi
